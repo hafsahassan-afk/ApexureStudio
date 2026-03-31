@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apexure Studio | Carousel Previewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-purple: #410099;
+            --secondary-purple: #8a1a9b;
+            --dark-navy: #231e46;
+            --brand-yellow: #ffb600;
+            --brand-red: #f5333f;
+            --light-lavender: #dcdae9;
+            --coral-orange: #f46036;
+            --teal-green: #04a777;
+            --bright-green: #3fc955;
+            --hot-pink: #ff0068;
+            --neon-green: #31f03c;
+            --deep-navy: #282f61;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            background: var(--primary-purple);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Carousel Container */
+        .carousel-view {
+            width: 1080px;
+            height: 1080px;
+            background: white;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            transform: scale(0.6); /* Scaled down to fit screen, but keep 1080p density */
+            transform-origin: top center;
+        }
+
+        .slides-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 60px 64px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Typography Utilities */
+        .h-main { font-size: 64px; font-weight: 700; line-height: 1.1; margin-bottom: 24px; }
+        .h-sub { font-size: 42px; font-weight: 700; line-height: 1.2; margin-bottom: 24px; }
+        .h-section { font-size: 38px; font-weight: 600; line-height: 1.2; margin-bottom: 24px; }
+        .body-text { font-size: 24px; font-weight: 400; line-height: 1.5; }
+        .stat-large { font-size: 120px; font-weight: 700; line-height: 1; }
+        .label-small { font-size: 14px; font-weight: 300; }
+
+        /* Slide Themes */
+        .theme-dark { background-color: var(--dark-navy); color: var(--white); }
+        .theme-light { background-color: var(--white); color: var(--dark-navy); }
+        .theme-accent { background-color: var(--primary-purple); color: var(--white); }
+        .theme-deep { background-color: var(--deep-navy); color: var(--white); }
+        .theme-gradient { background: linear-gradient(180deg, var(--primary-purple) 0%, var(--secondary-purple) 100%); color: var(--white); }
+
+        /* Decorative Elements */
+        .accent-bar-red { position: absolute; left: 0; top: 0; width: 6px; height: 100%; background: var(--brand-red); }
+        .accent-bar-orange { position: absolute; left: 0; top: 0; width: 6px; height: 100%; background: var(--coral-orange); }
+        .accent-bar-top { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: var(--primary-purple); }
+        
+        .circle-decor { 
+            position: absolute; 
+            border-radius: 50%; 
+            background: rgba(255,255,255,0.05); 
+            z-index: 0; 
+        }
+
+        .swipe-indicator {
+            position: absolute;
+            bottom: 48px;
+            right: 64px;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--brand-yellow);
+        }
+
+        /* Slide-specific layouts */
+        .centered-content { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%; }
+        
+        .card { 
+            background: var(--dark-navy); 
+            border-radius: 20px; 
+            padding: 40px; 
+            margin-bottom: 24px; 
+            width: 100%; 
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+        
+        .card .metric { font-size: 48px; font-weight: 700; color: var(--brand-yellow); min-width: 250px; }
+        .card .context { font-size: 20px; color: var(--light-lavender); }
+
+        .list-item { display: flex; gap: 20px; margin-bottom: 16px; align-items: flex-start; }
+        .list-item .check { color: var(--bright-green); font-weight: 700; font-size: 28px; }
+        .list-item .text { font-size: 24px; }
+        .highlight { color: var(--brand-yellow); font-weight: 700; }
+
+        .cta-box {
+            border: 2px solid var(--brand-yellow);
+            border-radius: 50px;
+            padding: 16px 48px;
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--brand-yellow);
+            margin-top: 40px;
+            display: inline-block;
+        }
+
+        .watermark {
+            position: absolute;
+            font-size: 400px;
+            font-weight: 900;
+            color: rgba(255,255,255,0.03);
+            bottom: -50px;
+            right: -50px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <button id="prevBtn" class="btn" onclick="prevSlide()" disabled>← Previous</button>
+        <span id="slideCounter" style="font-weight: 600;">Slide 1 / 10</span>
+        <button id="nextBtn" class="btn" onclick="nextSlide()">Next →</button>
+    </div>
+
+    <div id="carouselView" class="carousel-view">
+        <div id="slidesWrapper" class="slides-wrapper">
+            <!-- Slide 1 -->
+            <div class="slide theme-dark">
+                <div class="circle-decor" style="width: 400px; height: 400px; top: -100px; right: -100px; background: rgba(138, 26, 155, 0.1);"></div>
+                <div class="centered-content">
+                    <h1 class="h-main">You Have 5 Seconds.<br><span style="color: var(--brand-yellow)">Most Landing Pages Waste Them.</span></h1>
+                    <p style="font-size: 24px; color: var(--light-lavender)">The above-the-fold framework from 3,000+ landing pages</p>
+                </div>
+                <div class="swipe-indicator">Swipe →</div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="slide theme-light">
+                <div class="accent-bar-red"></div>
+                <h2 class="h-sub" style="color: var(--primary-purple); margin-top: 40px;">The 5-Second Window</h2>
+                <p class="body-text" style="margin-top: 40px;">Visitors scan your above-the-fold area for 5 seconds. In that window, they decide one thing — stay or leave.</p>
+                <p class="body-text" style="margin-top: 24px; font-weight: 600;">Your page needs to answer 3 questions instantly:</p>
+                <ul style="list-style: none; margin-top: 24px; font-size: 28px; color: var(--primary-purple); font-weight: 600;">
+                    <li style="margin-bottom: 12px;">• What is this?</li>
+                    <li style="margin-bottom: 12px;">• Is it for me?</li>
+                    <li style="margin-bottom: 12px;">• Should I trust it?</li>
+                </ul>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="slide theme-accent">
+                <div class="stat-large" style="color: var(--brand-yellow);">84%</div>
+                <p style="font-size: 32px; font-weight: 600; color: var(--bright-green); margin-bottom: 40px;">more attention above the fold</p>
+                <div style="width: 500px; height: 3px; background: var(--brand-yellow); margin-bottom: 40px;"></div>
+                <p class="body-text" style="color: var(--light-lavender); max-width: 800px;">Content above the fold attracts 84% more attention than anything below it. Visitors spend 57% of their viewing time in this zone — and your best copy buried at the bottom? They never see it.</p>
+            </div>
+
+            <!-- Slide 4 -->
+            <div class="slide theme-dark">
+                <h2 class="h-section" style="color: var(--brand-yellow);">The #1 Conversion Killer? Message Mismatch.</h2>
+                <p class="body-text" style="margin-bottom: 60px;">Your ad says "Free 14-Day Trial." Your headline says "Get Started Today." That disconnect kills conversions before the page finishes loading.</p>
+                
+                <div style="display: flex; gap: 40px; align-items: center; justify-content: center; margin-top: 40px;">
+                    <div style="background: var(--bright-green); color: var(--dark-navy); padding: 30px; border-radius: 12px; font-weight: 700; font-size: 24px; width: 250px; text-align: center;">AD</div>
+                    <div style="font-size: 48px; color: var(--brand-yellow)">≠</div>
+                    <div style="background: var(--brand-red); color: white; padding: 30px; border-radius: 12px; font-weight: 700; font-size: 24px; width: 250px; text-align: center;">PAGE</div>
+                </div>
+                <p class="body-text" style="text-align: center; margin-top: 40px; font-weight: 600; color: var(--bright-green);">Message match converts 20-35% higher.</p>
+            </div>
+
+            <!-- Slide 5 -->
+            <div class="slide theme-light">
+                <div class="accent-bar-top"></div>
+                <h2 class="h-sub" style="color: var(--primary-purple); margin-top: 40px;">The 7-Element Framework</h2>
+                <div style="margin-top: 40px; display: grid; gap: 20px;">
+                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">1.</span> <span class="text">Headline that passes the 3-second test</span></div>
+                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">2.</span> <span class="text">Subheadline that explains how</span></div>
+                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">3.</span> <span class="text">Single, clear CTA</span></div>
+                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">4.</span> <span class="text">Visual proof of your product</span></div>
+                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">5.</span> <span class="text">At least 1 trust signal</span></div>
+                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">6.</span> <span class="text">Message match with traffic source</span></div>
+                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">7.</span> <span class="text">Mobile-first layout</span></div>
+                </div>
+            </div>
+
+            <!-- Slide 6 -->
+            <div class="slide theme-dark">
+                <div style="font-size: 120px; font-weight: 800; color: rgba(244, 96, 54, 0.15); position: absolute; top: 40px; left: 40px;">01</div>
+                <h2 class="h-section" style="color: var(--brand-yellow); margin-top: 100px;">Your Headline Has 3 Seconds</h2>
+                <p class="body-text" style="margin-bottom: 40px;">Communicate what you offer, who it's for, and the result — in 1 sentence.</p>
+                <div style="background: rgba(255,255,255,0.05); border-radius: 16px; padding: 40px;">
+                    <p style="color: var(--brand-red); font-size: 22px; margin-bottom: 20px;">❌ "Transform Your Business Today"</p>
+                    <p style="color: var(--bright-green); font-size: 22px; font-weight: 600;">✅ "Landing Pages That Convert Your Ad Traffic Into Leads — Built in 2 Weeks"</p>
+                </div>
+            </div>
+
+            <!-- Slide 7 -->
+            <div class="slide theme-light">
+                <div class="accent-bar-orange"></div>
+                <div style="font-size: 120px; font-weight: 800; color: rgba(0,0,0,0.03); position: absolute; top: 40px; left: 40px;">02</div>
+                <h2 class="h-sub" style="color: var(--primary-purple); margin-top: 100px;">Show Proof Before They Scroll</h2>
+                <p class="body-text" style="margin-bottom: 40px;">People scan images before text. A relevant product shot keeps visitors engaged.</p>
+                <div style="display: grid; gap: 20px;">
+                    <div class="list-item"><span class="check">✓</span> <span class="text">3-5 recognizable client logos</span></div>
+                    <div class="list-item"><span class="check">✓</span> <span class="text">Specific stat: "3,000+ projects built"</span></div>
+                    <div class="list-item"><span class="check">✓</span> <span class="text">Review badges with star ratings</span></div>
+                    <div class="list-item"><span class="check">✓</span> <span class="text">1-line testimonial with a real name</span></div>
+                </div>
+            </div>
+
+            <!-- Slide 8 -->
+            <div class="slide theme-accent">
+                <h2 class="h-sub" style="text-align: center; margin-bottom: 60px;">Real Results. Real Pages.</h2>
+                <div class="card">
+                    <div class="metric">$2,300 → $550</div>
+                    <div class="context"><b>DOOR3</b> — Cost per lead reduced by matching headline to PPC keywords</div>
+                </div>
+                <div class="card">
+                    <div class="metric">27.89%</div>
+                    <div class="context"><b>Board Agenda</b> — Conversion rate using multi-step form above the fold</div>
+                </div>
+                <div class="card">
+                    <div class="metric">65% LIFT</div>
+                    <div class="context"><b>Flare.io</b> — More demo conversions within one week of streamlining</div>
+                </div>
+            </div>
+
+            <!-- Slide 9 -->
+            <div class="slide theme-deep">
+                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: linear-gradient(90deg, var(--brand-yellow), var(--coral-orange));"></div>
+                <h2 class="h-sub" style="text-align: center; margin-bottom: 60px;">The Above-the-Fold Checklist</h2>
+                <div style="display: grid; gap: 24px; padding: 0 40px;">
+                    <div class="list-item"><span class="check">✓</span> <span class="text">Headline names product, audience, and outcome</span></div>
+                    <div class="list-item"><span class="check">✓</span> <span class="text"><span class="highlight">One CTA</span> — contrasting, visible without scrolling</span></div>
+                    <div class="list-item"><span class="check">✓</span> <span class="text"><span class="highlight">Message matches</span> the ad that brought them here</span></div>
+                    <div class="list-item"><span class="check">✓</span> <span class="text">At least 1 trust signal above the fold</span></div>
+                    <div class="list-item"><span class="check">✓</span> <span class="text"><span class="highlight">Mobile-first</span> — 63% of traffic is on phones</span></div>
+                </div>
+                <div class="watermark">✓</div>
+            </div>
+
+            <!-- Slide 10 -->
+            <div class="slide theme-gradient">
+                <div class="centered-content">
+                    <h2 class="h-sub" style="margin-bottom: 0;">Your Landing Page Is</h2>
+                    <h2 class="h-sub" style="color: var(--brand-yellow);">Leaking Conversions.</h2>
+                    <p class="body-text" style="color: var(--light-lavender); margin-top: 24px; max-width: 800px;">We've audited above-the-fold sections for 300+ clients across 20+ countries. Book a free audit — we'll show you what to fix first.</p>
+                    <div class="cta-box">Link in comments ↓</div>
+                    <p style="margin-top: 40px; font-size: 20px; color: var(--brand-yellow); font-weight: 500;">Read the full guide ↗</p>
+                    <p class="label-small" style="position: absolute; bottom: 40px; color: var(--light-lavender);">apexure.com</p>
+                </div>
+                <div class="circle-decor" style="width: 300px; height: 300px; bottom: 0; right: 0; background: rgba(255,182,0,0.05);"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 10;
+        const wrapper = document.getElementById('slidesWrapper');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const counter = document.getElementById('slideCounter');
+
+        function updateUI() {
+            wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+            counter.innerText = `Slide ${currentSlide + 1} / ${totalSlides}`;
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateUI();
+            }
+        }
+
+        // Swipe support keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+    </script>
+</body>
+</html>
