@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Apexure Studio | Carousel Previewer</title>
+    <title>Apexure Studio — AI Carousel Generator</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
     <style>
         :root {
             --primary-purple: #410099;
@@ -21,335 +23,1161 @@
             --hot-pink: #ff0068;
             --neon-green: #31f03c;
             --deep-navy: #282f61;
-            --white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-shadow: rgba(0, 0, 0, 0.3);
+            --glass-highlight: rgba(255, 255, 255, 0.08);
+            --bg-deep: #0a0618;
+            --bg-mid: #120b2e;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.65);
+            --text-muted: rgba(255, 255, 255, 0.4);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            background-color: #f0f0f0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
             min-height: 100vh;
-            padding: 40px 20px;
-        }
-
-        .controls {
-            margin-bottom: 20px;
-            display: flex;
-            gap: 15px;
-            align-items: center;
-        }
-
-        .btn {
-            background: var(--primary-purple);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: opacity 0.2s;
-        }
-
-        .btn:hover {
-            opacity: 0.9;
-        }
-
-        .btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
-        /* Carousel Container */
-        .carousel-view {
-            width: 1080px;
-            height: 1080px;
-            background: white;
-            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            overflow-x: hidden;
             position: relative;
-            overflow: hidden;
-            transform: scale(0.6); /* Scaled down to fit screen, but keep 1080p density */
-            transform-origin: top center;
         }
 
-        .slides-wrapper {
-            display: flex;
+        .cosmos {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
             height: 100%;
-            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 0;
+            overflow: hidden;
         }
 
-        .slide {
-            min-width: 100%;
+        .cosmos::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(ellipse 800px 600px at 20% 20%, rgba(65, 0, 153, 0.4) 0%, transparent 60%), radial-gradient(ellipse 600px 500px at 80% 30%, rgba(138, 26, 155, 0.3) 0%, transparent 60%), radial-gradient(ellipse 500px 400px at 50% 80%, rgba(40, 47, 97, 0.5) 0%, transparent 60%), radial-gradient(ellipse 300px 300px at 70% 70%, rgba(255, 0, 104, 0.08) 0%, transparent 60%);
+            animation: cosmosRotate 120s linear infinite;
+        }
+
+        @keyframes cosmosRotate {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: white;
+            animation: twinkle var(--duration) ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: var(--min-opacity);
+                transform: scale(0.8);
+            }
+
+            100% {
+                opacity: var(--max-opacity);
+                transform: scale(1.2);
+            }
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255, 182, 0, 0.8), transparent);
+            border-radius: 2px;
+            animation: shoot 4s ease-in-out infinite;
+            opacity: 0;
+        }
+
+        .shooting-star:nth-child(2) {
+            animation-delay: 6s;
+            top: 25%;
+            left: 60%;
+            transform: rotate(-25deg);
+        }
+
+        .shooting-star:nth-child(3) {
+            animation-delay: 11s;
+            top: 40%;
+            left: 20%;
+            transform: rotate(-15deg);
+        }
+
+        @keyframes shoot {
+            0% {
+                transform: translateX(0) rotate(-30deg);
+                opacity: 0;
+            }
+
+            5% {
+                opacity: 1;
+            }
+
+            15% {
+                transform: translateX(400px) rotate(-30deg);
+                opacity: 0;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px 60px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            opacity: 0;
+            animation: fadeSlideUp 0.8s var(--ease-out-expo) 0.2s forwards;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--primary-purple), var(--secondary-purple), var(--hot-pink));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 4px 20px rgba(65, 0, 153, 0.5);
+        }
+
+        .brand-name {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #fff, var(--light-lavender));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-tag {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--brand-yellow);
+            background: rgba(255, 182, 0, 0.12);
+            padding: 2px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 182, 0, 0.2);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hero-title {
+            font-size: clamp(28px, 4vw, 48px);
+            font-weight: 800;
+            text-align: center;
+            line-height: 1.15;
+            margin-bottom: 12px;
+            opacity: 0;
+            animation: fadeSlideUp 0.8s var(--ease-out-expo) 0.4s forwards;
+        }
+
+        .hero-title .gradient-text {
+            background: linear-gradient(135deg, var(--brand-yellow), var(--coral-orange), var(--hot-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(14px, 1.6vw, 18px);
+            color: var(--text-secondary);
+            text-align: center;
+            font-weight: 400;
+            margin-bottom: 36px;
+            max-width: 520px;
+            opacity: 0;
+            animation: fadeSlideUp 0.8s var(--ease-out-expo) 0.55s forwards;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-container {
+            width: 100%;
+            max-width: 720px;
+            position: relative;
+            margin-bottom: 48px;
+            opacity: 0;
+            animation: fadeSlideUp 0.8s var(--ease-out-expo) 0.7s forwards;
+        }
+
+        .input-glow {
+            position: absolute;
+            inset: -2px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--primary-purple), var(--secondary-purple), var(--hot-pink), var(--brand-yellow));
+            background-size: 300% 300%;
+            animation: gradientShift 6s ease infinite;
+            opacity: 0;
+            transition: opacity 0.4s;
+            z-index: 0;
+        }
+
+        .input-container:focus-within .input-glow {
+            opacity: 0.7;
+        }
+
+        @keyframes gradientShift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .input-bar {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            background: rgba(18, 11, 46, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 6px 6px 6px 24px;
+            gap: 8px;
+            transition: border-color 0.3s;
+        }
+
+        .input-container:focus-within .input-bar {
+            border-color: rgba(138, 26, 155, 0.5);
+        }
+
+        .input-icon {
+            color: var(--text-muted);
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        #urlInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            color: var(--text-primary);
+            padding: 14px 8px;
+        }
+
+        #urlInput::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .generate-btn {
+            flex-shrink: 0;
+            position: relative;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--primary-purple), var(--secondary-purple), var(--hot-pink));
+            background-size: 200% 200%;
+            animation: gradientShift 4s ease infinite;
+            transition: transform 0.2s var(--ease-spring), box-shadow 0.3s;
+            box-shadow: 0 4px 24px rgba(138, 26, 155, 0.4);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 8px 32px rgba(138, 26, 155, 0.6);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .generate-btn .btn-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .generate-btn .btn-shimmer {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 200%;
+            }
+        }
+
+        .preview-panel {
+            width: 100%;
+            max-width: 960px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 32px;
+            opacity: 0;
+            transform: translateY(40px) scale(0.96);
+            transition: all 0.8s var(--ease-out-expo);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4), inset 0 1px 0 var(--glass-highlight);
+        }
+
+        .preview-panel.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .loading-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 24px 0;
+        }
+
+        .loading-section.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--brand-yellow);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            font-weight: 600;
+            background: linear-gradient(90deg, var(--text-primary), var(--brand-yellow), var(--text-primary));
+            background-size: 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShimmer 2s ease infinite;
+        }
+
+        @keyframes textShimmer {
+
+            0%,
+            100% {
+                background-position: 0% center;
+            }
+
+            50% {
+                background-position: 200% center;
+            }
+        }
+
+        .loading-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .carousel-section {
+            display: none;
+        }
+
+        .carousel-section.active {
+            display: block;
+        }
+
+        .slide-counter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .slide-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .slide-number-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--brand-yellow);
+            background: rgba(255, 182, 0, 0.1);
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 182, 0, 0.2);
+        }
+
+        .carousel-track {
+            position: relative;
+            width: 100%;
+            height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px;
+            margin-bottom: 24px;
+            overflow: visible;
+        }
+
+        .carousel-card {
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.6s var(--ease-out-expo);
+            cursor: pointer;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .carousel-card .slide-inner {
+            width: 100%;
             height: 100%;
             display: flex;
             flex-direction: column;
-            padding: 60px 64px;
+            padding: 32px;
             position: relative;
             overflow: hidden;
         }
 
-        /* Typography Utilities */
-        .h-main { font-size: 64px; font-weight: 700; line-height: 1.1; margin-bottom: 24px; }
-        .h-sub { font-size: 42px; font-weight: 700; line-height: 1.2; margin-bottom: 24px; }
-        .h-section { font-size: 38px; font-weight: 600; line-height: 1.2; margin-bottom: 24px; }
-        .body-text { font-size: 24px; font-weight: 400; line-height: 1.5; }
-        .stat-large { font-size: 120px; font-weight: 700; line-height: 1; }
-        .label-small { font-size: 14px; font-weight: 300; }
-
-        /* Slide Themes */
-        .theme-dark { background-color: var(--dark-navy); color: var(--white); }
-        .theme-light { background-color: var(--white); color: var(--dark-navy); }
-        .theme-accent { background-color: var(--primary-purple); color: var(--white); }
-        .theme-deep { background-color: var(--deep-navy); color: var(--white); }
-        .theme-gradient { background: linear-gradient(180deg, var(--primary-purple) 0%, var(--secondary-purple) 100%); color: var(--white); }
-
-        /* Decorative Elements */
-        .accent-bar-red { position: absolute; left: 0; top: 0; width: 6px; height: 100%; background: var(--brand-red); }
-        .accent-bar-orange { position: absolute; left: 0; top: 0; width: 6px; height: 100%; background: var(--coral-orange); }
-        .accent-bar-top { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: var(--primary-purple); }
-        
-        .circle-decor { 
-            position: absolute; 
-            border-radius: 50%; 
-            background: rgba(255,255,255,0.05); 
-            z-index: 0; 
+        .carousel-card[data-pos="far-left"] {
+            transform: translateX(-420px) scale(0.65) rotateY(25deg);
+            opacity: 0.2;
+            z-index: 1;
+            filter: blur(3px);
         }
 
-        .swipe-indicator {
+        .carousel-card[data-pos="left"] {
+            transform: translateX(-260px) scale(0.78) rotateY(15deg);
+            opacity: 0.5;
+            z-index: 2;
+            filter: blur(1px);
+        }
+
+        .carousel-card[data-pos="center"] {
+            transform: translateX(0) scale(1) rotateY(0deg);
+            opacity: 1;
+            z-index: 5;
+            filter: blur(0);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(65, 0, 153, 0.2);
+        }
+
+        .carousel-card[data-pos="right"] {
+            transform: translateX(260px) scale(0.78) rotateY(-15deg);
+            opacity: 0.5;
+            z-index: 2;
+            filter: blur(1px);
+        }
+
+        .carousel-card[data-pos="far-right"] {
+            transform: translateX(420px) scale(0.65) rotateY(-25deg);
+            opacity: 0.2;
+            z-index: 1;
+            filter: blur(3px);
+        }
+
+        .carousel-card[data-pos="hidden"] {
+            transform: translateX(0) scale(0.5);
+            opacity: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .nav-arrow {
             position: absolute;
-            bottom: 48px;
-            right: 64px;
-            font-size: 16px;
-            font-weight: 500;
-            color: var(--brand-yellow);
-        }
-
-        /* Slide-specific layouts */
-        .centered-content { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%; }
-        
-        .card { 
-            background: var(--dark-navy); 
-            border-radius: 20px; 
-            padding: 40px; 
-            margin-bottom: 24px; 
-            width: 100%; 
+            top: 50%;
+            transform: translateY(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 20px;
             display: flex;
             align-items: center;
-            gap: 40px;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s var(--ease-spring);
         }
-        
-        .card .metric { font-size: 48px; font-weight: 700; color: var(--brand-yellow); min-width: 250px; }
-        .card .context { font-size: 20px; color: var(--light-lavender); }
 
-        .list-item { display: flex; gap: 20px; margin-bottom: 16px; align-items: flex-start; }
-        .list-item .check { color: var(--bright-green); font-weight: 700; font-size: 28px; }
-        .list-item .text { font-size: 24px; }
-        .highlight { color: var(--brand-yellow); font-weight: 700; }
+        .nav-arrow:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
 
-        .cta-box {
+        .nav-arrow.left {
+            left: 10px;
+        }
+
+        .nav-arrow.right {
+            right: 10px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.4s var(--ease-out-expo);
+            cursor: pointer;
+        }
+
+        .dot.active {
+            width: 28px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, var(--brand-yellow), var(--coral-orange));
+        }
+
+        .export-bar {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .export-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .export-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .export-btn .icon {
+            font-size: 16px;
+        }
+
+        .s-dark {
+            background: var(--dark-navy);
+            color: white;
+        }
+
+        .s-light {
+            background: #ffffff;
+            color: var(--dark-navy);
+        }
+
+        .s-accent {
+            background: var(--primary-purple);
+            color: white;
+        }
+
+        .s-deep {
+            background: var(--deep-navy);
+            color: white;
+        }
+
+        .s-gradient {
+            background: linear-gradient(180deg, var(--primary-purple), var(--secondary-purple));
+            color: white;
+        }
+
+        .slide-inner .slide-tag {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            width: fit-content;
+        }
+
+        .slide-inner .slide-headline {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .slide-inner .slide-body {
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1.5;
+            opacity: 0.8;
+        }
+
+        .slide-inner .slide-stat {
+            font-size: 56px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .slide-inner .slide-stat-label {
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .slide-inner .swipe-hint {
+            position: absolute;
+            bottom: 16px;
+            right: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--brand-yellow);
+            opacity: 0.7;
+        }
+
+        .slide-inner .accent-strip {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 5px;
+            height: 100%;
+        }
+
+        .slide-inner .accent-strip-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+        }
+
+        .slide-inner .mini-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 8px;
+        }
+
+        .slide-inner .mini-list li {
+            font-size: 12px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .slide-inner .mini-list li .num {
+            color: var(--coral-orange);
+            font-weight: 800;
+            min-width: 18px;
+        }
+
+        .slide-inner .cta-pill {
+            display: inline-block;
             border: 2px solid var(--brand-yellow);
-            border-radius: 50px;
-            padding: 16px 48px;
-            font-size: 24px;
+            border-radius: 30px;
+            padding: 8px 24px;
+            font-size: 13px;
             font-weight: 600;
             color: var(--brand-yellow);
-            margin-top: 40px;
-            display: inline-block;
+            margin-top: 16px;
         }
 
-        .watermark {
+        .slide-inner .circle-bg {
             position: absolute;
-            font-size: 400px;
-            font-weight: 900;
-            color: rgba(255,255,255,0.03);
-            bottom: -50px;
-            right: -50px;
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .carousel-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-purple), var(--brand-yellow), var(--hot-pink));
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .carousel-card[data-pos="center"]::before {
+            opacity: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .empty-state .empty-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .footer {
+            margin-top: 48px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            opacity: 0;
+            animation: fadeSlideUp 0.8s var(--ease-out-expo) 1.2s forwards;
+        }
+
+        .footer a {
+            color: var(--brand-yellow);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .carousel-track {
+                height: 340px;
+            }
+
+            .carousel-card {
+                width: 280px;
+                height: 280px;
+            }
+
+            .carousel-card[data-pos="left"] {
+                transform: translateX(-180px) scale(0.75) rotateY(12deg);
+            }
+
+            .carousel-card[data-pos="right"] {
+                transform: translateX(180px) scale(0.75) rotateY(-12deg);
+            }
+
+            .carousel-card[data-pos="far-left"],
+            .carousel-card[data-pos="far-right"] {
+                display: none;
+            }
+
+            .export-bar {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .slide-inner .slide-headline {
+                font-size: 18px;
+            }
+
+            .slide-inner .slide-stat {
+                font-size: 42px;
+            }
+
+            .generate-btn {
+                padding: 14px 20px;
+                font-size: 13px;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: rgba(63, 201, 85, 0.95);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 1000;
+            transition: transform 0.5s var(--ease-spring), opacity 0.5s;
+            opacity: 0;
             pointer-events: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
         }
     </style>
 </head>
+
 <body>
-
-    <div class="controls">
-        <button id="prevBtn" class="btn" onclick="prevSlide()" disabled>← Previous</button>
-        <span id="slideCounter" style="font-weight: 600;">Slide 1 / 10</span>
-        <button id="nextBtn" class="btn" onclick="nextSlide()">Next →</button>
+    <div class="cosmos" id="cosmos">
+        <div class="stars" id="stars"></div>
+        <div class="shooting-star" style="top: 15%; left: 10%; transform: rotate(-30deg);"></div>
+        <div class="shooting-star"></div>
+        <div class="shooting-star"></div>
     </div>
-
-    <div id="carouselView" class="carousel-view">
-        <div id="slidesWrapper" class="slides-wrapper">
-            <!-- Slide 1 -->
-            <div class="slide theme-dark">
-                <div class="circle-decor" style="width: 400px; height: 400px; top: -100px; right: -100px; background: rgba(138, 26, 155, 0.1);"></div>
-                <div class="centered-content">
-                    <h1 class="h-main">You Have 5 Seconds.<br><span style="color: var(--brand-yellow)">Most Landing Pages Waste Them.</span></h1>
-                    <p style="font-size: 24px; color: var(--light-lavender)">The above-the-fold framework from 3,000+ landing pages</p>
-                </div>
-                <div class="swipe-indicator">Swipe →</div>
-            </div>
-
-            <!-- Slide 2 -->
-            <div class="slide theme-light">
-                <div class="accent-bar-red"></div>
-                <h2 class="h-sub" style="color: var(--primary-purple); margin-top: 40px;">The 5-Second Window</h2>
-                <p class="body-text" style="margin-top: 40px;">Visitors scan your above-the-fold area for 5 seconds. In that window, they decide one thing — stay or leave.</p>
-                <p class="body-text" style="margin-top: 24px; font-weight: 600;">Your page needs to answer 3 questions instantly:</p>
-                <ul style="list-style: none; margin-top: 24px; font-size: 28px; color: var(--primary-purple); font-weight: 600;">
-                    <li style="margin-bottom: 12px;">• What is this?</li>
-                    <li style="margin-bottom: 12px;">• Is it for me?</li>
-                    <li style="margin-bottom: 12px;">• Should I trust it?</li>
-                </ul>
-            </div>
-
-            <!-- Slide 3 -->
-            <div class="slide theme-accent">
-                <div class="stat-large" style="color: var(--brand-yellow);">84%</div>
-                <p style="font-size: 32px; font-weight: 600; color: var(--bright-green); margin-bottom: 40px;">more attention above the fold</p>
-                <div style="width: 500px; height: 3px; background: var(--brand-yellow); margin-bottom: 40px;"></div>
-                <p class="body-text" style="color: var(--light-lavender); max-width: 800px;">Content above the fold attracts 84% more attention than anything below it. Visitors spend 57% of their viewing time in this zone — and your best copy buried at the bottom? They never see it.</p>
-            </div>
-
-            <!-- Slide 4 -->
-            <div class="slide theme-dark">
-                <h2 class="h-section" style="color: var(--brand-yellow);">The #1 Conversion Killer? Message Mismatch.</h2>
-                <p class="body-text" style="margin-bottom: 60px;">Your ad says "Free 14-Day Trial." Your headline says "Get Started Today." That disconnect kills conversions before the page finishes loading.</p>
-                
-                <div style="display: flex; gap: 40px; align-items: center; justify-content: center; margin-top: 40px;">
-                    <div style="background: var(--bright-green); color: var(--dark-navy); padding: 30px; border-radius: 12px; font-weight: 700; font-size: 24px; width: 250px; text-align: center;">AD</div>
-                    <div style="font-size: 48px; color: var(--brand-yellow)">≠</div>
-                    <div style="background: var(--brand-red); color: white; padding: 30px; border-radius: 12px; font-weight: 700; font-size: 24px; width: 250px; text-align: center;">PAGE</div>
-                </div>
-                <p class="body-text" style="text-align: center; margin-top: 40px; font-weight: 600; color: var(--bright-green);">Message match converts 20-35% higher.</p>
-            </div>
-
-            <!-- Slide 5 -->
-            <div class="slide theme-light">
-                <div class="accent-bar-top"></div>
-                <h2 class="h-sub" style="color: var(--primary-purple); margin-top: 40px;">The 7-Element Framework</h2>
-                <div style="margin-top: 40px; display: grid; gap: 20px;">
-                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">1.</span> <span class="text">Headline that passes the 3-second test</span></div>
-                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">2.</span> <span class="text">Subheadline that explains how</span></div>
-                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">3.</span> <span class="text">Single, clear CTA</span></div>
-                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">4.</span> <span class="text">Visual proof of your product</span></div>
-                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">5.</span> <span class="text">At least 1 trust signal</span></div>
-                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">6.</span> <span class="text">Message match with traffic source</span></div>
-                    <div class="list-item"><span style="color: var(--coral-orange); font-weight: 800;">7.</span> <span class="text">Mobile-first layout</span></div>
-                </div>
-            </div>
-
-            <!-- Slide 6 -->
-            <div class="slide theme-dark">
-                <div style="font-size: 120px; font-weight: 800; color: rgba(244, 96, 54, 0.15); position: absolute; top: 40px; left: 40px;">01</div>
-                <h2 class="h-section" style="color: var(--brand-yellow); margin-top: 100px;">Your Headline Has 3 Seconds</h2>
-                <p class="body-text" style="margin-bottom: 40px;">Communicate what you offer, who it's for, and the result — in 1 sentence.</p>
-                <div style="background: rgba(255,255,255,0.05); border-radius: 16px; padding: 40px;">
-                    <p style="color: var(--brand-red); font-size: 22px; margin-bottom: 20px;">❌ "Transform Your Business Today"</p>
-                    <p style="color: var(--bright-green); font-size: 22px; font-weight: 600;">✅ "Landing Pages That Convert Your Ad Traffic Into Leads — Built in 2 Weeks"</p>
-                </div>
-            </div>
-
-            <!-- Slide 7 -->
-            <div class="slide theme-light">
-                <div class="accent-bar-orange"></div>
-                <div style="font-size: 120px; font-weight: 800; color: rgba(0,0,0,0.03); position: absolute; top: 40px; left: 40px;">02</div>
-                <h2 class="h-sub" style="color: var(--primary-purple); margin-top: 100px;">Show Proof Before They Scroll</h2>
-                <p class="body-text" style="margin-bottom: 40px;">People scan images before text. A relevant product shot keeps visitors engaged.</p>
-                <div style="display: grid; gap: 20px;">
-                    <div class="list-item"><span class="check">✓</span> <span class="text">3-5 recognizable client logos</span></div>
-                    <div class="list-item"><span class="check">✓</span> <span class="text">Specific stat: "3,000+ projects built"</span></div>
-                    <div class="list-item"><span class="check">✓</span> <span class="text">Review badges with star ratings</span></div>
-                    <div class="list-item"><span class="check">✓</span> <span class="text">1-line testimonial with a real name</span></div>
-                </div>
-            </div>
-
-            <!-- Slide 8 -->
-            <div class="slide theme-accent">
-                <h2 class="h-sub" style="text-align: center; margin-bottom: 60px;">Real Results. Real Pages.</h2>
-                <div class="card">
-                    <div class="metric">$2,300 → $550</div>
-                    <div class="context"><b>DOOR3</b> — Cost per lead reduced by matching headline to PPC keywords</div>
-                </div>
-                <div class="card">
-                    <div class="metric">27.89%</div>
-                    <div class="context"><b>Board Agenda</b> — Conversion rate using multi-step form above the fold</div>
-                </div>
-                <div class="card">
-                    <div class="metric">65% LIFT</div>
-                    <div class="context"><b>Flare.io</b> — More demo conversions within one week of streamlining</div>
-                </div>
-            </div>
-
-            <!-- Slide 9 -->
-            <div class="slide theme-deep">
-                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: linear-gradient(90deg, var(--brand-yellow), var(--coral-orange));"></div>
-                <h2 class="h-sub" style="text-align: center; margin-bottom: 60px;">The Above-the-Fold Checklist</h2>
-                <div style="display: grid; gap: 24px; padding: 0 40px;">
-                    <div class="list-item"><span class="check">✓</span> <span class="text">Headline names product, audience, and outcome</span></div>
-                    <div class="list-item"><span class="check">✓</span> <span class="text"><span class="highlight">One CTA</span> — contrasting, visible without scrolling</span></div>
-                    <div class="list-item"><span class="check">✓</span> <span class="text"><span class="highlight">Message matches</span> the ad that brought them here</span></div>
-                    <div class="list-item"><span class="check">✓</span> <span class="text">At least 1 trust signal above the fold</span></div>
-                    <div class="list-item"><span class="check">✓</span> <span class="text"><span class="highlight">Mobile-first</span> — 63% of traffic is on phones</span></div>
-                </div>
-                <div class="watermark">✓</div>
-            </div>
-
-            <!-- Slide 10 -->
-            <div class="slide theme-gradient">
-                <div class="centered-content">
-                    <h2 class="h-sub" style="margin-bottom: 0;">Your Landing Page Is</h2>
-                    <h2 class="h-sub" style="color: var(--brand-yellow);">Leaking Conversions.</h2>
-                    <p class="body-text" style="color: var(--light-lavender); margin-top: 24px; max-width: 800px;">We've audited above-the-fold sections for 300+ clients across 20+ countries. Book a free audit — we'll show you what to fix first.</p>
-                    <div class="cta-box">Link in comments ↓</div>
-                    <p style="margin-top: 40px; font-size: 20px; color: var(--brand-yellow); font-weight: 500;">Read the full guide ↗</p>
-                    <p class="label-small" style="position: absolute; bottom: 40px; color: var(--light-lavender);">apexure.com</p>
-                </div>
-                <div class="circle-decor" style="width: 300px; height: 300px; bottom: 0; right: 0; background: rgba(255,182,0,0.05);"></div>
+    <div class="app">
+        <div class="brand">
+            <div class="brand-icon">A</div>
+            <span class="brand-name">Apexure Studio</span>
+            <span class="brand-tag">AI</span>
+        </div>
+        <h1 class="hero-title">Turn Content into<br><span class="gradient-text">Engaging Carousels</span></h1>
+        <p class="hero-subtitle">Paste any blog URL below and watch it transform into scroll-stopping LinkedIn carousels
+            in seconds.</p>
+        <div class="input-container">
+            <div class="input-glow"></div>
+            <div class="input-bar">
+                <span class="input-icon">🔗</span>
+                <input type="text" id="urlInput" placeholder="Paste any blog URL..." autocomplete="off">
+                <button class="generate-btn" id="generateBtn" onclick="handleGenerate()">
+                    <span class="btn-shimmer"></span>
+                    <span class="btn-text">Generate Carousel →</span>
+                </button>
             </div>
         </div>
+        <div class="preview-panel" id="previewPanel">
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">✨</div>
+                <div class="empty-title">Your carousel preview will appear here</div>
+                <div class="empty-sub">Enter a blog post URL to get started</div>
+            </div>
+            <div class="loading-section" id="loadingState">
+                <div class="spinner"></div>
+                <div class="loading-text">Generating Carousel...</div>
+                <div class="loading-sub">Fetching content and designing slides</div>
+            </div>
+            <div class="carousel-section" id="carouselState">
+                <div class="slide-counter-bar">
+                    <span class="slide-label">Carousel Preview</span>
+                    <span class="slide-number-badge" id="slideBadge">📄 Slide 1 / 10</span>
+                </div>
+                <div class="carousel-track" id="carouselTrack">
+                    <div class="nav-arrow left" onclick="navigateSlide(-1)">‹</div>
+                    <div class="nav-arrow right" onclick="navigateSlide(1)">›</div>
+                </div>
+                <div class="pagination" id="pagination"></div>
+                <div class="export-bar">
+                    <button class="export-btn" onclick="handleDownload()"><span class="icon">⬇</span> Download
+                        PNG</button>
+                    <button class="export-btn" onclick="handleCopy()"><span class="icon">📋</span> Copy Slides</button>
+                    <button class="export-btn" onclick="handleShare()"><span class="icon">↗</span> Share</button>
+                </div>
+            </div>
+        </div>
+        <div class="footer">Built by <a href="https://apexure.com" target="_blank">Apexure</a> · Conversion-focused
+            design since 2014</div>
     </div>
-
+    <div class="toast" id="toast"></div>
     <script>
-        let currentSlide = 0;
-        const totalSlides = 10;
-        const wrapper = document.getElementById('slidesWrapper');
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const counter = document.getElementById('slideCounter');
+        (function generateStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 120; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.cssText = `width:${size}px;height:${size}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;--duration:${Math.random() * 4 + 2}s;--min-opacity:${Math.random() * 0.3};--max-opacity:${Math.random() * 0.5 + 0.5};animation-delay:${Math.random() * 4}s;`;
+                container.appendChild(star);
+            }
+        })();
 
-        function updateUI() {
-            wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
-            counter.innerText = `Slide ${currentSlide + 1} / ${totalSlides}`;
-            prevBtn.disabled = currentSlide === 0;
-            nextBtn.disabled = currentSlide === totalSlides - 1;
-        }
+        let slidesData = [];
+        let currentIndex = 0;
+        const track = document.getElementById('carouselTrack');
+        const pagination = document.getElementById('pagination');
+        const slideBadge = document.getElementById('slideBadge');
+        const panel = document.getElementById('previewPanel');
 
-        function nextSlide() {
-            if (currentSlide < totalSlides - 1) {
-                currentSlide++;
-                updateUI();
+        const API_KEY = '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';
+        const API_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+
+        const SYSTEM_PROMPT = `You are an expert LinkedIn carousel strategist. The user will give you content from a blog post. Analyse it deeply — extract the core thesis, key data points, emotional hooks, and actionable insights. Then generate exactly 10 LinkedIn carousel slides. Return ONLY a valid JSON array, no explanation, no markdown, no backticks. Each slide object must have these fields:
+- theme: one of 's-dark', 's-light', 's-accent', 's-deep', 's-gradient'
+- tag: short label like 'Hook', 'Problem', 'Stat', 'Framework', 'Proof', 'CTA'
+- headline: punchy, bold headline for the slide
+- body: 2-3 sentence supporting copy
+- stat: (optional) a big number or metric if the slide is data-driven, else null
+- list: (optional) array of 4-6 short bullet points if the slide is a list slide, else null
+- type: one of 'hook', 'stat', 'list', 'text', 'cta'`;
+
+        async function handleGenerate() {
+            const input = document.getElementById('urlInput').value.trim();
+            if (!input) {
+                document.getElementById('urlInput').focus();
+                document.getElementById('urlInput').style.outline = '2px solid #f5333f';
+                setTimeout(() => { document.getElementById('urlInput').style.outline = 'none'; }, 1500);
+                return;
+            }
+
+            panel.classList.add('visible');
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('loadingState').classList.add('active');
+            document.getElementById('carouselState').classList.remove('active');
+
+            try {
+                // Fetch real page content via Jina AI
+                const jinaResponse = await fetch('https://r.jina.ai/' + input);
+                const pageContent = await jinaResponse.text();
+
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: 'openrouter/free',
+                        messages: [{
+                            role: 'user',
+                            content: SYSTEM_PROMPT + '\n\nCONTENT:\n' + pageContent.slice(0, 8000)
+                        }]
+                    })
+                });
+
+                if (!response.ok) throw new Error(`API error: ${response.status}`);
+
+                const data = await response.json();
+                const rawText = data?.choices?.[0]?.message?.content || '';
+                const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+                slidesData = JSON.parse(cleaned);
+
+                if (!Array.isArray(slidesData) || slidesData.length === 0) throw new Error('Empty or invalid slide data');
+
+                document.getElementById('loadingState').classList.remove('active');
+                document.getElementById('carouselState').classList.add('active');
+                buildCarousel();
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loadingState').classList.remove('active');
+                document.getElementById('emptyState').style.display = '';
+                document.getElementById('emptyState').querySelector('.empty-title').textContent = '⚠️ Generation failed';
+                document.getElementById('emptyState').querySelector('.empty-sub').textContent = err.message || 'Could not generate slides. Please try a different URL.';
             }
         }
 
-        function prevSlide() {
-            if (currentSlide > 0) {
-                currentSlide--;
-                updateUI();
-            }
+        function getTagColors(theme) {
+            const map = {
+                's-dark': 'background:rgba(255,182,0,0.15);color:#ffb600;',
+                's-light': 'background:rgba(65,0,153,0.1);color:#410099;',
+                's-accent': 'background:rgba(255,255,255,0.15);color:#fff;',
+                's-deep': 'background:rgba(255,182,0,0.15);color:#ffb600;',
+                's-gradient': 'background:rgba(255,255,255,0.12);color:#fff;'
+            };
+            return map[theme] || map['s-dark'];
         }
 
-        // Swipe support keyboard
+        function getHeadlineColor(theme) { return (theme === 's-light') ? '#410099' : '#ffffff'; }
+        function getBodyColor(theme) { return (theme === 's-light') ? '#231e46' : 'rgba(255,255,255,0.75)'; }
+
+        function renderSlideHTML(slide, index) {
+            const hColor = getHeadlineColor(slide.theme);
+            const bColor = getBodyColor(slide.theme);
+            const tagStyle = getTagColors(slide.theme);
+            const isLast = index === slidesData.length - 1;
+            let html = '';
+
+            if (slide.theme === 's-light') html += `<div class="accent-strip" style="background:#410099;"></div>`;
+            if (slide.type === 'list' || isLast) html += `<div class="accent-strip-top" style="background:linear-gradient(90deg,var(--primary-purple),var(--brand-yellow));"></div>`;
+            if (slide.type === 'hook' || slide.type === 'cta') html += `<div class="circle-bg" style="width:180px;height:180px;top:-50px;right:-50px;background:rgba(138,26,155,0.1);"></div>`;
+            if (slide.tag) html += `<div class="slide-tag" style="${tagStyle}">${slide.tag}</div>`;
+
+            if (slide.type === 'stat' && slide.stat) {
+                html += `<div class="slide-stat" style="color:#ffb600;">${slide.stat}</div><div class="slide-stat-label" style="color:var(--bright-green);">${slide.headline}</div><div style="width:180px;height:2px;background:#ffb600;margin:14px 0;"></div><div class="slide-body" style="color:${bColor};font-size:12px;">${slide.body}</div>`;
+            } else if (slide.type === 'hook') {
+                html += `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;"><div class="slide-headline" style="font-size:26px;color:${hColor};">${slide.headline}</div><div class="slide-body" style="color:${bColor};margin-top:10px;font-size:12px;">${slide.body}</div></div><div class="swipe-hint">Swipe →</div>`;
+            } else if (slide.type === 'cta') {
+                html += `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;"><div class="slide-headline" style="font-size:22px;color:${hColor};">${slide.headline}</div><div class="slide-body" style="color:${bColor};font-size:12px;margin-top:10px;max-width:280px;">${slide.body}</div><div class="cta-pill">Link in comments ↓</div></div><div style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:11px;color:${bColor};opacity:0.5;">apexure.com</div>`;
+            } else if (slide.type === 'list' && Array.isArray(slide.list)) {
+                html += `<div class="slide-headline" style="color:${hColor};margin-top:${slide.theme === 's-light' ? '8px' : '0'};">${slide.headline}</div><ul class="mini-list">`;
+                slide.list.forEach((item, li) => { html += `<li><span class="num">${li + 1}.</span> <span style="color:${bColor};">${item}</span></li>`; });
+                html += `</ul>`;
+                if (slide.body) html += `<div class="slide-body" style="color:${bColor};font-size:11px;margin-top:10px;">${slide.body}</div>`;
+            } else {
+                html += `<div class="slide-headline" style="color:${hColor};">${slide.headline}</div><div class="slide-body" style="color:${bColor};">${slide.body}</div>`;
+                if (slide.stat) html += `<div style="margin-top:12px;font-size:28px;font-weight:800;color:#ffb600;">${slide.stat}</div>`;
+            }
+            return html;
+        }
+
+        function buildCarousel() {
+            track.querySelectorAll('.carousel-card').forEach(c => c.remove());
+            slidesData.forEach((slide, i) => {
+                const card = document.createElement('div');
+                card.className = 'carousel-card';
+                const inner = document.createElement('div');
+                inner.className = `slide-inner ${slide.theme}`;
+                inner.innerHTML = renderSlideHTML(slide, i);
+                card.appendChild(inner);
+                card.addEventListener('click', () => { if (i !== currentIndex) { currentIndex = i; updatePositions(); } });
+                track.insertBefore(card, track.querySelector('.nav-arrow.right'));
+            });
+            pagination.innerHTML = '';
+            slidesData.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = 'dot' + (i === 0 ? ' active' : '');
+                dot.addEventListener('click', () => { currentIndex = i; updatePositions(); });
+                pagination.appendChild(dot);
+            });
+            currentIndex = 0;
+            updatePositions();
+        }
+
+        function updatePositions() {
+            const cards = track.querySelectorAll('.carousel-card');
+            cards.forEach((card, i) => {
+                const diff = i - currentIndex;
+                if (diff === 0) card.setAttribute('data-pos', 'center');
+                else if (diff === -1) card.setAttribute('data-pos', 'left');
+                else if (diff === 1) card.setAttribute('data-pos', 'right');
+                else if (diff === -2) card.setAttribute('data-pos', 'far-left');
+                else if (diff === 2) card.setAttribute('data-pos', 'far-right');
+                else card.setAttribute('data-pos', 'hidden');
+            });
+            pagination.querySelectorAll('.dot').forEach((dot, i) => { dot.classList.toggle('active', i === currentIndex); });
+            slideBadge.textContent = `📄 Slide ${currentIndex + 1} / ${cards.length}`;
+        }
+
+        function navigateSlide(dir) {
+            const total = track.querySelectorAll('.carousel-card').length;
+            currentIndex = Math.max(0, Math.min(total - 1, currentIndex + dir));
+            updatePositions();
+        }
+
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight') nextSlide();
-            if (e.key === 'ArrowLeft') prevSlide();
+            if (e.key === 'ArrowRight') navigateSlide(1);
+            if (e.key === 'ArrowLeft') navigateSlide(-1);
         });
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function handleDownload() { showToast('📥 Download feature — connect to backend to export PNGs'); }
+
+        function handleCopy() {
+            if (!slidesData.length) { showToast('⚠️ No slides to copy yet'); return; }
+            const allText = slidesData.map((s, i) => {
+                const parts = [`--- Slide ${i + 1} (${s.tag || s.type}) ---`, s.headline, s.body];
+                if (s.stat) parts.push(`Stat: ${s.stat}`);
+                if (Array.isArray(s.list)) parts.push(s.list.map((l, n) => `${n + 1}. ${l}`).join('\n'));
+                return parts.filter(Boolean).join('\n');
+            }).join('\n\n');
+            navigator.clipboard.writeText(allText).then(() => { showToast('✅ All slide content copied!'); }).catch(() => { showToast('⚠️ Could not copy'); });
+        }
+
+        function handleShare() {
+            if (navigator.share) { navigator.share({ title: 'Apexure Studio Carousel', text: 'Check out this LinkedIn carousel!', url: window.location.href }); }
+            else { navigator.clipboard.writeText(window.location.href); showToast('🔗 Link copied!'); }
+        }
+
+        let touchStartX = 0;
+        track.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+        track.addEventListener('touchend', (e) => { const diff = e.changedTouches[0].screenX - touchStartX; if (Math.abs(diff) > 50) navigateSlide(diff < 0 ? 1 : -1); }, { passive: true });
+
+        setTimeout(() => panel.classList.add('visible'), 900);
     </script>
 </body>
+
 </html>
