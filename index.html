@@ -9,6 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         :root {
             --primary-purple: #410099;
@@ -956,8 +958,8 @@
                 </div>
                 <div class="pagination" id="pagination"></div>
                 <div class="export-bar">
-                    <button class="export-btn" onclick="handleDownload()"><span class="icon">⬇</span> Download
-                        PNG</button>
+                    <button class="export-btn" id="downloadPdfBtn" onclick="handleDownload()"><span
+                            class="icon">⬇</span> Download PDF</button>
                     <button class="export-btn" onclick="handleCopy()"><span class="icon">📋</span> Copy Slides</button>
                     <button class="export-btn" onclick="handleShare()"><span class="icon">↗</span> Share</button>
                 </div>
@@ -986,8 +988,8 @@
         const slideBadge = document.getElementById('slideBadge');
         const panel = document.getElementById('previewPanel');
 
-        const API_KEY = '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';
-        const API_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+        // API endpoint points to local Python server — key is safely stored in .env
+        const API_ENDPOINT = 'http://localhost:5000/api/generate';
 
         const SYSTEM_PROMPT = `You are an expert LinkedIn carousel strategist. The user will give you content from a blog post. Analyse it deeply — extract the core thesis, key data points, emotional hooks, and actionable insights. Then generate exactly 10 LinkedIn carousel slides. Return ONLY a valid JSON array, no explanation, no markdown, no backticks. Each slide object must have these fields:
 - theme: one of 's-dark', 's-light', 's-accent', 's-deep', 's-gradient'
@@ -1020,8 +1022,7 @@
                 const response = await fetch(API_ENDPOINT, {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${API_KEY}`
+                        'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
                         model: 'openrouter/free',
@@ -1154,7 +1155,88 @@
             setTimeout(() => toast.classList.remove('show'), 2500);
         }
 
-        function handleDownload() { showToast('📥 Download feature — connect to backend to export PNGs'); }
+        async function handleDownload() {
+            if (!slidesData.length) { showToast('⚠️ No slides to download yet'); return; }
+
+            const btn = document.getElementById('downloadPdfBtn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span class="icon">⏳</span> Generating PDF…';
+            btn.disabled = true;
+            btn.style.opacity = '0.65';
+            btn.style.cursor = 'not-allowed';
+
+            const overlay = document.createElement('div');
+            overlay.id = 'pdfOverlay';
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,12,36,0.85);backdrop-filter:blur(8px);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;';
+            overlay.innerHTML = `
+                <div style="width:48px;height:48px;border:3px solid rgba(255,255,255,0.1);border-top-color:#ffb600;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
+                <div id="pdfOverlayText" style="font-family:'Poppins',sans-serif;font-size:16px;font-weight:600;color:#fff;">Generating PDF — Slide 0 / ${slidesData.length}</div>
+                <div style="font-family:'Poppins',sans-serif;font-size:13px;color:rgba(255,255,255,0.5);">This may take a few seconds…</div>
+            `;
+            document.body.appendChild(overlay);
+
+            try {
+                const SLIDE_PX = 380;
+                const SCALE = 2;
+
+                const offscreen = document.createElement('div');
+                offscreen.style.cssText = `position:fixed;left:-9999px;top:0;width:${SLIDE_PX}px;height:${SLIDE_PX}px;border-radius:20px;overflow:hidden;`;
+                document.body.appendChild(offscreen);
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'px',
+                    format: [SLIDE_PX, SLIDE_PX],
+                    hotfixes: ['px_scaling']
+                });
+
+                for (let i = 0; i < slidesData.length; i++) {
+                    document.getElementById('pdfOverlayText').textContent =
+                        `Generating PDF — Slide ${i + 1} / ${slidesData.length}`;
+
+                    const inner = document.createElement('div');
+                    inner.className = `slide-inner ${slidesData[i].theme}`;
+                    inner.style.cssText = `width:100%;height:100%;display:flex;flex-direction:column;padding:32px;position:relative;overflow:hidden;font-family:'Poppins',sans-serif;`;
+                    inner.innerHTML = renderSlideHTML(slidesData[i], i);
+                    offscreen.innerHTML = '';
+                    offscreen.appendChild(inner);
+
+                    await new Promise(r => setTimeout(r, 60));
+
+                    const canvas = await html2canvas(offscreen, {
+                        scale: SCALE,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: null,
+                        width: SLIDE_PX,
+                        height: SLIDE_PX,
+                        logging: false
+                    });
+
+                    const imgData = canvas.toDataURL('image/jpeg', 0.82);
+
+                    if (i > 0) pdf.addPage();
+                    pdf.addImage(imgData, 'JPEG', 0, 0, SLIDE_PX, SLIDE_PX, '', 'FAST');
+                }
+
+                document.body.removeChild(offscreen);
+                document.body.removeChild(overlay);
+
+                pdf.save('carousel.pdf');
+                showToast('✅ carousel.pdf downloaded!');
+
+            } catch (err) {
+                console.error('PDF generation error:', err);
+                if (document.getElementById('pdfOverlay')) document.body.removeChild(overlay);
+                showToast('⚠️ PDF generation failed — see console');
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                btn.style.opacity = '';
+                btn.style.cursor = '';
+            }
+        }
 
         function handleCopy() {
             if (!slidesData.length) { showToast('⚠️ No slides to copy yet'); return; }
